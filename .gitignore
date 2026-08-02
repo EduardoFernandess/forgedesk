@@ -1,0 +1,9 @@
+node_modules
+.next
+.env
+.env.local
+coverage
+dist
+backup
+*.pdf
+.DS_Store

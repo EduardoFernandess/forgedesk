@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: forgedesk
+      POSTGRES_PASSWORD: forgedesk
+      POSTGRES_DB: forgedesk
+    ports:
+      - "5433:5432"
+    volumes:
+      - forgedesk_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U forgedesk -d forgedesk"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: postgresql://forgedesk:forgedesk@db:5432/forgedesk
+      JWT_SECRET: forgedesk-docker-secret-change-me
+      NODE_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  forgedesk_pg:
